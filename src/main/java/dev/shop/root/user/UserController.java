@@ -35,33 +35,44 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}")
-    User findUser(@PathVariable long id) {
-        return userRepository.findById(id);
+    ResponseEntity<Object> findUser(@PathVariable long id) {
+        User user = userRepository.findById(id);
+        if (user != null) {
+            return ResponseEntity.ok().body(user);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PostMapping("/users/login")
-    User loginUser(@RequestBody User user) {
+    ResponseEntity<Object> loginUser(@RequestBody User user) {
         User foundUser = userRepository.findByUsername(user.getUsername());
         if (foundUser != null && passwordEncoder.matches(user.getPassword(), foundUser.getPassword())) {
-            return foundUser;
+            return ResponseEntity.ok().body(foundUser);
         } else {
-            return null;
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
 
     @PutMapping("/users/{id}")
-    User updateUser(@RequestBody User newUser, @PathVariable long id) {
+    ResponseEntity<Object> updateUser(@RequestBody User newUser, @PathVariable long id) {
         User user = userRepository.findById(id);
         if (user != null) {
             user.setUsername(newUser.getUsername());
-            user.setPassword(newUser.getPassword());
-            return userRepository.save(user);
+            user.setPassword(passwordEncoder.encode(newUser.getPassword()));
+            userRepository.save(user);
+            return ResponseEntity.ok().build();
         }
-        return null;
+        return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/users/{id}")
-    void deleteUser(@PathVariable long id){
+    ResponseEntity<Object> deleteUser(@PathVariable long id){
+        if(userRepository.findById(id) == null){
+            return ResponseEntity.notFound().build();
+        }
             userRepository.deleteById(id);
+            return ResponseEntity.ok().build();
+
     }
 }
