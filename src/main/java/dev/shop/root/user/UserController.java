@@ -5,7 +5,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import java.util.LinkedHashMap;
 
 @RestController
 public class UserController {
@@ -26,9 +25,7 @@ public class UserController {
     ResponseEntity<Object> newUser(@RequestBody User newUser) {
         newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
         if (userRepository.findByUsername(newUser.getUsername()) != null) {
-            LinkedHashMap<String, String> response = new LinkedHashMap<>();
-            response.put("error", "User already exists");
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("User already exists");
         }
         userRepository.save(newUser);
         return ResponseEntity.status(HttpStatus.CREATED).build();

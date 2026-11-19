@@ -1,5 +1,7 @@
 package dev.shop.root.category;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,29 +18,42 @@ class CategoryController {
     }
 
     @PostMapping("/categories")
-    Category newCategory(@RequestBody Category newCategory) {
-        return categoryRepository.save(newCategory);
+    ResponseEntity<Object> newCategory(@RequestBody Category newCategory) {
+        if (categoryRepository.findByName(newCategory.getName()) != null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Category already exists");
+        }
+        categoryRepository.save(newCategory);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @GetMapping("/categories/{id}")
-    Category findCategory(@PathVariable long id) {
-        return categoryRepository.findById(id);
+    ResponseEntity<Object> findCategory(@PathVariable long id) {
+        Category cat = categoryRepository.findById(id);
+        if (cat != null) {
+            return ResponseEntity.ok().body(cat);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PutMapping("/categories/{id}")
-    Category updateCategory(@RequestBody Category newCategory, @PathVariable long id) {
+    ResponseEntity<Object> updateCategory(@RequestBody Category newCategory, @PathVariable long id) {
         Category category = categoryRepository.findById(id);
         if (category != null) {
             category.setName(newCategory.getName());
-            return categoryRepository.save(category);
+            categoryRepository.save(category);
+            return ResponseEntity.ok().body(category);
         }
-
         newCategory.setId(id);
-        return categoryRepository.save(newCategory);
+        categoryRepository.save(newCategory);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
     @DeleteMapping("/categories/{id}")
-    void deleteCategory(@PathVariable long id) {
+    ResponseEntity<Object> deleteCategory(@PathVariable long id) {
+        if(categoryRepository.findById(id) == null){
+            return ResponseEntity.notFound().build();
+        }
         categoryRepository.deleteById(id);
-    }
+        return ResponseEntity.ok().build();    }
 }
