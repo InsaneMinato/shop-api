@@ -17,15 +17,21 @@ class LoadDatabase {
 
     @Bean
     CommandLineRunner initDatabase(ProductRepository repository, CategoryRepository categoryRepository) {
-        return args -> {
-            repository.deleteAll();
-            Category meubles, eclairage;
-            log.info("Preloading " + (meubles = categoryRepository.save(new Category("Meubles"))));
-            log.info("Preloading " + (eclairage = categoryRepository.save(new Category("Éclairage"))));
-            log.info("Preloading " + repository.save(new Product("Meuble", 100, "Un meuble en bois", meubles, "https://example.com/meuble.jpg", 10)));
-            log.info("Preloading " + repository.save(new Product("Chaise", 50, "Une chaise confortable", meubles, "https://example.com/chaise.jpg", 20)));
-            log.info("Preloading " + repository.save(new Product("Table", 150, "Une table en verre", meubles, "https://example.com/table.jpg", 5)));
-            log.info("Preloading " + repository.save(new Product ("Lampe", 30, "Une lampe design", eclairage, "https://example.com/lampe.jpg", 15)));
-        };
+        if(categoryRepository.count() == 0 && repository.count() == 0) {
+            log.info("Database is empty. Preloading data...");
+            return args -> {
+                Category meubles, eclairage;
+                log.info("Preloading " + (meubles = categoryRepository.save(new Category("Meubles"))));
+                log.info("Preloading " + (eclairage = categoryRepository.save(new Category("Éclairage"))));
+                log.info("Preloading " + repository.save(new Product("Meuble", 100, "Un meuble en bois", meubles, "https://example.com/meuble.jpg", 10)));
+                log.info("Preloading " + repository.save(new Product("Chaise", 50, "Une chaise confortable", meubles, "https://example.com/chaise.jpg", 20)));
+                log.info("Preloading " + repository.save(new Product("Table", 150, "Une table en verre", meubles, "https://example.com/table.jpg", 5)));
+                log.info("Preloading " + repository.save(new Product ("Lampe", 30, "Une lampe design", eclairage, "https://example.com/lampe.jpg", 15)));
+            };
+        } else {
+            log.info("Database already has data. Skipping preload.");
+            return args -> {};
+        }
+
     }
 }

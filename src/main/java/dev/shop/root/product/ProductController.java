@@ -1,6 +1,9 @@
 package dev.shop.root.product;
 
 import dev.shop.notFound.NotFoundException;
+import dev.shop.root.user.User;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,35 +22,40 @@ class ProductController {
     }
 
     @PostMapping("/products")
-    Product newProduct(@RequestBody Product newProduct) {
-        return productRepository.save(newProduct);
+    ResponseEntity<Object> newProduct(@RequestBody Product newProduct) {
+        if (productRepository.findByName(newProduct.getName()) != null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Product already exists");
+        }
+        productRepository.save(newProduct);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @GetMapping("/products/{id}")
-    Product findProduct(@PathVariable Long id) {
-        return productRepository.findById(id).orElseThrow(() -> new NotFoundException(id, "Product"));
-    }
+    ResponseEntity<Object> findProduct(@PathVariable Long id) {
+        Product product = productRepository.findById(id).orElse(null);
+        if (product != null) {
+            return ResponseEntity.ok().body(product);
+        } else {
+            return ResponseEntity.notFound().build();
+        }    }
 
     @PutMapping("/products/{id}")
-    Product updateProduct(@RequestBody Product newProduct, @PathVariable Long id) {
-        return productRepository.findById(id)
-                .map(product -> {
-                    product.setName(newProduct.getName());
-                    product.setPrice(newProduct.getPrice());
-                    product.setDescription(newProduct.getDescription());
-                    product.setCategory(newProduct.getCategory());
-                    product.setImageUrl(newProduct.getImageUrl());
-                    product.setStock(newProduct.getStock());
-                    return productRepository.save(product);
-                })
-                .orElseGet(() -> {
-                    newProduct.setId(id);
-                    return productRepository.save(newProduct);
-                });
+    ResponseEntity<Object> updateProduct(@RequestBody Product newProduct, @PathVariable Long id) {
+        Product product = productRepository.findById(id).orElse(null);
+        if (product != null) {
+            product.setName(newProduct.getName());
+            product.setDescription(newProduct.getDescription());
+            product.setPrice(newProduct.getPrice());
+            productRepository.save(product);
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @DeleteMapping("/products/{id}")
-    void deleteProduct(@PathVariable Long id) {
+    ResponseEntity<Object> deleteProduct(@PathVariable Long id) {
         productRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
