@@ -1,5 +1,6 @@
 package dev.shop.root.category;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,6 +14,7 @@ public class Category {
 
     protected Category() {}
 
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     public Category(String name) {
         this.name = name;
     }
